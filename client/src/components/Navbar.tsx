@@ -1,0 +1,133 @@
+import { useState } from 'react'
+import Logo from './Logo'
+
+const NAV_LINKS = [
+  { label: 'ראשי', href: '#home' },
+  { label: 'פרויקטים', href: '#projects' },
+  { label: 'התהליך', href: '#process' },
+  { label: 'אודות', href: '#about' },
+]
+
+// Placeholder: no tenant page/modal yet
+const TENANTS_HREF = '#tenants'
+
+function LockIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-4 w-4 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      aria-hidden="true"
+    >
+      <rect x="5" y="11" width="14" height="10" rx="1.5" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function Navbar() {
+  const [isOpen, setIsOpen] = useState(false)
+  const close = () => setIsOpen(false)
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-brand-medium/20 bg-brand-light/95 backdrop-blur-md">
+      <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-8">
+        {/* Right side (RTL start): logo — always returns to the top of the home page */}
+        <a href="#home" aria-label="כספי יזמות ונדל״ן – דף הבית" onClick={close}>
+          <Logo />
+        </a>
+
+        {/* Center: links (desktop) */}
+        <ul className="hidden items-center gap-8 lg:flex xl:gap-10">
+          {NAV_LINKS.map((link) => (
+            <li key={link.href}>
+              <a
+                href={link.href}
+                className="text-[15px] font-medium text-brand-dark transition-colors duration-300 hover:text-brand-medium"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        {/* Left side (RTL end): tenants login + CTA (desktop) */}
+        <div className="hidden items-center gap-3 lg:flex">
+          <a
+            href={TENANTS_HREF}
+            className="inline-flex items-center gap-2 rounded-sm border border-brand-medium/50 px-5 py-2.5 text-sm font-medium text-brand-dark transition-colors duration-300 hover:bg-brand-medium/10"
+          >
+            <LockIcon />
+            כניסת דיירים
+          </a>
+          <a
+            href="#contact"
+            className="rounded-sm border border-brand-dark bg-brand-dark px-6 py-2.5 text-sm font-medium text-brand-light transition-colors duration-300 hover:border-brand-medium hover:bg-brand-medium"
+          >
+            צור קשר
+          </a>
+        </div>
+
+        {/* Hamburger (mobile / tablet) */}
+        <button
+          type="button"
+          className="p-2 text-brand-dark lg:hidden"
+          aria-label={isOpen ? 'סגירת תפריט' : 'פתיחת תפריט'}
+          aria-expanded={isOpen}
+          aria-controls="mobile-menu"
+          onClick={() => setIsOpen((open) => !open)}
+        >
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            {isOpen ? (
+              <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+            ) : (
+              <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
+            )}
+          </svg>
+        </button>
+      </nav>
+
+      {/* Mobile menu */}
+      {isOpen && (
+        <div id="mobile-menu" className="border-t border-brand-medium/20 lg:hidden">
+          <ul className="flex flex-col px-6 py-4">
+            {NAV_LINKS.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  onClick={close}
+                  className="block py-3 text-base font-medium text-brand-dark transition-colors duration-300 hover:text-brand-medium"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+            <li className="pt-3">
+              <a
+                href={TENANTS_HREF}
+                onClick={close}
+                className="flex items-center justify-center gap-2 rounded-sm border border-brand-medium/50 px-6 py-3 text-sm font-medium text-brand-dark transition-colors duration-300 hover:bg-brand-medium/10"
+              >
+                <LockIcon />
+                כניסת דיירים
+              </a>
+            </li>
+            <li className="pt-3">
+              <a
+                href="#contact"
+                onClick={close}
+                className="block rounded-sm bg-brand-dark px-6 py-3 text-center text-sm font-medium text-brand-light transition-colors duration-300 hover:bg-brand-medium"
+              >
+                צור קשר
+              </a>
+            </li>
+          </ul>
+        </div>
+      )}
+    </header>
+  )
+}
+
+export default Navbar

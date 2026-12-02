@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand palette — כספי יזמות ונדל"ן */
+  --color-brand-light: #F3F2EE;
+  --color-brand-medium: #766152;
+  --color-brand-dark: #463527;
+
+  /* Hebrew font */
+  --font-sans: "Heebo", system-ui, "Segoe UI", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    direction: rtl;
+    scroll-behavior: smooth;
+    /* Offset anchor targets so the sticky navbar (h-20 = 5rem) doesn't cover them */
+    scroll-padding-top: 5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    @apply bg-brand-light text-brand-dark font-sans antialiased;
+  }
+}
