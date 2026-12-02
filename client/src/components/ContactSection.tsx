@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
 import ScrollReveal from './ScrollReveal'
+import { API_URL } from '../utils/api'
 
 interface ContactFormData {
   fullName: string
@@ -30,6 +31,15 @@ const INITIAL_FORM: ContactFormData = {
 const PHONE_PATTERN = /^(?:\+972|0)(?:[23489]|5\d|7\d)\d{7}$/
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+const SERVER_UNAVAILABLE_MESSAGE =
+  'לא הצלחנו לשלוח את הפנייה כרגע. נסו שוב בעוד מספר דקות, או התקשרו אלינו בטלפון 03-123-4567.'
+
+/** Error body returned by POST /api/contact */
+interface ContactErrorResponse {
+  error?: string
+  fields?: Partial<Record<string, string>>
+}
+
 function validate(data: ContactFormData): FormErrors {
   const errors: FormErrors = {}
 
@@ -46,6 +56,10 @@ function validate(data: ContactFormData): FormErrors {
 
   if (data.email.trim() && !EMAIL_PATTERN.test(data.email.trim())) {
     errors.email = 'כתובת האימייל אינה תקינה'
+  }
+
+  if (!data.message.trim()) {
+    errors.message = 'נא לכתוב את תוכן הפנייה'
   }
 
   return errors
@@ -143,6 +157,8 @@ function ContactSection({ selectedProjectForInquiry, onClearProject }: ContactSe
   const [formData, setFormData] = useState<ContactFormData>(INITIAL_FORM)
   const [errors, setErrors] = useState<FormErrors>({})
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const successRef = useRef<HTMLDivElement>(null)
 
   // Move focus to the confirmation so screen readers announce it
@@ -191,24 +207,68 @@ function ContactSection({ selectedProjectForInquiry, onClearProject }: ContactSe
     }
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  /** Focuses the first field with an error; returns whether there was one */
+  const focusFirstInvalid = (fieldErrors: FormErrors) => {
+    const firstInvalid = Object.keys(fieldErrors)[0]
+    if (firstInvalid) document.getElementById(`contact-${firstInvalid}`)?.focus()
+    return Boolean(firstInvalid)
+  }
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (isSubmitting) return
+
     const validationErrors = validate(formData)
     setErrors(validationErrors)
+    setErrorMessage(null)
+    if (focusFirstInvalid(validationErrors)) return
 
-    const firstInvalid = Object.keys(validationErrors)[0]
-    if (firstInvalid) {
-      document.getElementById(`contact-${firstInvalid}`)?.focus()
-      return
+    setIsSubmitting(true)
+    try {
+      const response = await fetch(`${API_URL}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: formData.fullName.trim(),
+          phone: formData.phone.trim(),
+          email: formData.email.trim(),
+          topic: formData.topic,
+          message: formData.message.trim(),
+          project: selectedProjectForInquiry ?? '',
+        }),
+      })
+
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as ContactErrorResponse
+        // The server rejected specific fields: show them next to the fields, like local validation
+        const serverFieldErrors: FormErrors = {}
+        for (const key of Object.keys(INITIAL_FORM) as (keyof ContactFormData)[]) {
+          const fieldMessage = body.fields?.[key]
+          if (fieldMessage) serverFieldErrors[key] = fieldMessage
+        }
+        if (response.status === 400 && Object.keys(serverFieldErrors).length > 0) {
+          setErrors(serverFieldErrors)
+          setErrorMessage(body.error ?? 'נא לתקן את השדות המסומנים')
+          focusFirstInvalid(serverFieldErrors)
+        } else {
+          setErrorMessage(SERVER_UNAVAILABLE_MESSAGE)
+        }
+        return
+      }
+
+      setIsSubmitted(true)
+    } catch {
+      // Network failure: server down, offline, or blocked
+      setErrorMessage(SERVER_UNAVAILABLE_MESSAGE)
+    } finally {
+      setIsSubmitting(false)
     }
-
-    // TODO: send { ...formData, project: selectedProjectForInquiry } to the backend (next stage)
-    setIsSubmitted(true)
   }
 
   const handleReset = () => {
     setFormData(INITIAL_FORM)
     setErrors({})
+    setErrorMessage(null)
     setIsSubmitted(false)
     onClearProject()
   }
@@ -284,7 +344,12 @@ function ContactSection({ selectedProjectForInquiry, onClearProject }: ContactSe
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} noValidate className="grid gap-6 sm:grid-cols-2">
+              <form
+                onSubmit={handleSubmit}
+                noValidate
+                aria-busy={isSubmitting}
+                className="grid gap-6 sm:grid-cols-2"
+              >
                 {/* Tag: this inquiry is linked to a project */}
                 {selectedProjectForInquiry && (
                   <div className="animate-fade-in flex items-center justify-between gap-3 rounded-sm border border-brand-medium/30 bg-brand-light px-4 py-3 sm:col-span-2">
@@ -392,25 +457,49 @@ function ContactSection({ selectedProjectForInquiry, onClearProject }: ContactSe
 
                 <div className="sm:col-span-2">
                   <label htmlFor="contact-message" className="text-sm font-medium text-brand-dark">
-                    הודעה
+                    הודעה <span className="text-brand-medium">*</span>
                   </label>
                   <textarea
                     id="contact-message"
                     name="message"
                     rows={5}
+                    required
                     value={formData.message}
                     onChange={handleChange}
-                    className={`${fieldClasses(false)} resize-y`}
+                    aria-invalid={Boolean(errors.message)}
+                    aria-describedby={errors.message ? 'contact-message-error' : undefined}
+                    className={`${fieldClasses(Boolean(errors.message))} resize-y`}
                   />
+                  <FieldError id="contact-message-error" message={errors.message} />
                 </div>
+
+                {errorMessage && (
+                  <div
+                    role="alert"
+                    className="animate-fade-in flex items-start gap-3 rounded-sm border border-red-800/25 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-900 sm:col-span-2"
+                  >
+                    <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7.5v5.5M12 16.5v.01" />
+                    </svg>
+                    <p>{errorMessage}</p>
+                  </div>
+                )}
 
                 <div className="flex flex-col-reverse items-start gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-xs font-light text-brand-dark/60">שדות המסומנים ב-* הם שדות חובה</p>
                   <button
                     type="submit"
-                    className="rounded-sm bg-brand-dark px-10 py-3.5 text-sm font-medium text-brand-light transition-colors duration-300 hover:bg-brand-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark"
+                    disabled={isSubmitting}
+                    className="inline-flex items-center justify-center gap-2 rounded-sm bg-brand-dark px-10 py-3.5 text-sm font-medium text-brand-light transition-colors duration-300 hover:bg-brand-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark disabled:cursor-wait disabled:opacity-70 disabled:hover:bg-brand-dark"
                   >
-                    שליחת פנייה
+                    {isSubmitting && (
+                      <svg viewBox="0 0 24 24" className="h-4 w-4 animate-spin motion-reduce:hidden" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2.5" />
+                        <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+                      </svg>
+                    )}
+                    {isSubmitting ? 'שולח…' : 'שליחת פנייה'}
                   </button>
                 </div>
               </form>

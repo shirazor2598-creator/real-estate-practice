@@ -11,7 +11,12 @@ const FOOTER_LINKS = [
 // Computed once at load time (not during render), so the copyright year stays current
 const CURRENT_YEAR = new Date().getFullYear()
 
-function Footer() {
+type FooterProps = {
+  /** Opens the admin CRM dashboard */
+  onOpenAdmin: () => void
+}
+
+function Footer({ onOpenAdmin }: FooterProps) {
   return (
     <footer className="bg-brand-dark text-brand-light">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -37,10 +42,21 @@ function Footer() {
         </div>
 
         {/* pb-24: room for the floating WhatsApp / accessibility buttons at the end of the page */}
-        <div className="border-t border-brand-light/15 pt-6 pb-24">
+        <div className="flex flex-col gap-3 border-t border-brand-light/15 pt-6 pb-24 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm font-light text-brand-light/60">
             © {CURRENT_YEAR} כספי יזמות ונדל"ן. כל הזכויות שמורות.
           </p>
+          <button
+            type="button"
+            onClick={onOpenAdmin}
+            className="inline-flex items-center gap-1.5 self-start text-xs font-light text-brand-light/45 transition-colors duration-300 hover:text-brand-light/85 sm:self-auto"
+          >
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="1.5" />
+              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+            </svg>
+            כניסת הנהלה (CRM)
+          </button>
         </div>
       </div>
     </footer>
