@@ -326,7 +326,7 @@ function AccessibilityMenu() {
         aria-expanded={isOpen}
         aria-controls="a11y-menu"
         aria-label={isOpen ? 'סגירת תפריט הנגישות' : 'פתיחת תפריט הנגישות'}
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-dark text-brand-light shadow-lg shadow-brand-dark/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-medium hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-dark"
+        className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-dark text-brand-light shadow-lg shadow-brand-dark/25 ring-2 ring-brand-light/90 transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-medium hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-dark"
       >
         <AccessibilityIcon className="h-7 w-7" />
       </button>

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Project } from '../data/projects'
 import StatusBadge from './StatusBadge'
+import SpecSheet from './SpecSheet'
+import { printSpecSheet } from '../utils/printSpecSheet'
 
 type ProjectModalProps = {
   project: Project | null
@@ -102,6 +104,76 @@ function ProjectGallery({ project }: { project: Project }) {
 }
 
 /**
+ * Action buttons at the bottom of the modal. Rendered with key={project.id},
+ * so the "spec downloaded" notice resets for every project.
+ */
+function ProjectActions({
+  project,
+  onClose,
+  onInquire,
+}: {
+  project: Project
+  onClose: () => void
+  onInquire: (project: Project) => void
+}) {
+  const [specNotice, setSpecNotice] = useState(false)
+
+  const handleDownloadSpec = () => {
+    printSpecSheet()
+    setSpecNotice(true)
+  }
+
+  return (
+    <div className="mt-8">
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-sm px-4 py-3.5 text-sm font-medium text-brand-dark/70 underline-offset-4 transition-colors duration-300 hover:text-brand-dark hover:underline sm:me-auto"
+        >
+          סגירה
+        </button>
+        <button
+          type="button"
+          onClick={handleDownloadSpec}
+          className="inline-flex items-center justify-center gap-2 rounded-sm border border-brand-medium px-6 py-3.5 text-sm font-medium text-brand-dark transition-colors duration-300 hover:bg-brand-medium/10"
+        >
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+          </svg>
+          הורדת מפרט טכני (PDF)
+        </button>
+        <button
+          type="button"
+          onClick={() => onInquire(project)}
+          className="inline-flex items-center justify-center gap-2 rounded-sm bg-brand-dark px-6 py-3.5 text-sm font-medium text-brand-light shadow-lg shadow-brand-dark/20 transition-colors duration-300 hover:bg-brand-medium"
+        >
+          אני מעוניין/ת בפרטים על פרויקט זה
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Feedback after the spec was sent to the print dialog */}
+      <div aria-live="polite">
+        {specNotice && (
+          <p className="animate-fade-in mt-4 flex items-start gap-2 rounded-sm border border-brand-medium/25 bg-brand-light px-4 py-3 text-sm text-brand-dark">
+            <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0 text-brand-medium" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+            <span>
+              המפרט הטכני של {project.title} הוכן. בחלון ההדפסה בחרו <strong>"שמירה כ-PDF"</strong> כדי לשמור אותו
+              למחשב, או הדפיסו ישירות.
+            </span>
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/**
  * Project details modal built on the native <dialog> element:
  * focus is trapped inside, Esc closes it, and focus returns to the
  * card that opened it when it closes.
@@ -160,7 +232,7 @@ function ProjectModal({ project, onClose, onInquire }: ProjectModalProps) {
               {project.title}
             </h3>
 
-            <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-brand-medium/20 py-6 sm:grid-cols-4">
+            <dl className="mt-8 grid grid-cols-1 gap-x-6 gap-y-5 border-y border-brand-medium/20 py-6 sm:grid-cols-3">
               <div>
                 <dt className="text-xs font-medium text-brand-medium">מיקום</dt>
                 <dd className="mt-1 font-medium">{project.location}</dd>
@@ -173,36 +245,48 @@ function ProjectModal({ project, onClose, onInquire }: ProjectModalProps) {
                 <dt className="text-xs font-medium text-brand-medium">היקף</dt>
                 <dd className="mt-1 font-medium">{project.units}</dd>
               </div>
-              <div>
-                <dt className="text-xs font-medium text-brand-medium">
-                  {project.status === 'אוכלס' ? 'שנת אכלוס' : 'אכלוס צפוי'}
-                </dt>
-                <dd className="mt-1 font-medium">{project.year}</dd>
-              </div>
             </dl>
 
             <p className="mt-6 leading-relaxed font-light text-brand-dark/85">{project.description}</p>
 
-            <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-sm border border-brand-medium px-8 py-3.5 text-sm font-medium text-brand-dark transition-colors duration-300 hover:bg-brand-medium/10"
-              >
-                סגירה
-              </button>
-              <button
-                type="button"
-                onClick={() => onInquire(project)}
-                className="inline-flex items-center justify-center gap-2 rounded-sm bg-brand-dark px-8 py-3.5 text-sm font-medium text-brand-light shadow-lg shadow-brand-dark/20 transition-colors duration-300 hover:bg-brand-medium"
-              >
-                אני מעוניין/ת בפרטים על פרויקט זה
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M15 6l-6 6 6 6" />
-                </svg>
-              </button>
-            </div>
+            {/* Key data & technical specification */}
+            <section aria-labelledby="project-specs-title" className="mt-8 rounded-sm border border-brand-medium/20 bg-brand-light/60 p-6 sm:p-8">
+              <h4 id="project-specs-title" className="text-sm font-bold tracking-wide text-brand-medium">
+                נתוני מפתח ומפרט טכני
+              </h4>
+
+              <dl className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div className="rounded-sm bg-white p-4">
+                  <dt className="text-xs font-medium text-brand-medium">
+                    {project.category === 'משרדים ומסחר' ? 'תמהיל שטחים' : 'תמהיל דירות'}
+                  </dt>
+                  <dd className="mt-1 font-bold">{project.apartmentMix}</dd>
+                </div>
+                <div className="rounded-sm bg-white p-4">
+                  <dt className="text-xs font-medium text-brand-medium">צפי אכלוס</dt>
+                  <dd className="mt-1 font-bold">{project.estimatedOccupancy}</dd>
+                </div>
+              </dl>
+
+              <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                {project.technicalSpecs.map((spec) => (
+                  <li key={spec} className="flex items-start gap-3 text-sm">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-dark text-brand-light">
+                      <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M5 12.5l4.5 4.5L19 7.5" />
+                      </svg>
+                    </span>
+                    <span className="leading-relaxed">{spec}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <ProjectActions key={project.id} project={project} onClose={onClose} onInquire={onInquire} />
           </div>
+
+          {/* Print-only spec sheet, used by "download spec (PDF)" */}
+          <SpecSheet project={project} />
         </div>
       )}
     </dialog>

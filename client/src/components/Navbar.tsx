@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Logo from './Logo'
 
 const NAV_LINKS = [
@@ -7,9 +7,6 @@ const NAV_LINKS = [
   { label: 'התהליך', href: '#process' },
   { label: 'אודות', href: '#about' },
 ]
-
-// Placeholder: no tenant page/modal yet
-const TENANTS_HREF = '#tenants'
 
 function LockIcon() {
   return (
@@ -27,11 +24,30 @@ function LockIcon() {
   )
 }
 
-function Navbar() {
+type NavbarProps = {
+  /** Opens the tenant portal modal (state lives in App) */
+  onOpenTenantPortal: () => void
+}
+
+function Navbar({ onOpenTenantPortal }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false)
   // Lazy initial value, so a page that loads already scrolled starts in the compact state
   const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 40)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
   const close = () => setIsOpen(false)
+
+  // Esc closes the mobile menu and returns focus to the hamburger button
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false)
+        menuButtonRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen])
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 40)
@@ -74,15 +90,17 @@ function Navbar() {
           ))}
         </ul>
 
-        {/* Left side (RTL end): tenants login + CTA (desktop) */}
+        {/* Left side (RTL end): tenant portal + CTA (desktop) */}
         <div className="hidden items-center gap-3 lg:flex">
-          <a
-            href={TENANTS_HREF}
+          <button
+            type="button"
+            onClick={onOpenTenantPortal}
+            aria-haspopup="dialog"
             className="inline-flex items-center gap-2 rounded-sm border border-brand-medium/50 px-5 py-2.5 text-sm font-medium text-brand-dark transition-colors duration-300 hover:bg-brand-medium/10"
           >
             <LockIcon />
-            כניסת דיירים
-          </a>
+            אזור דיירים
+          </button>
           <a
             href="#contact"
             className="rounded-sm border border-brand-dark bg-brand-dark px-6 py-2.5 text-sm font-medium text-brand-light transition-colors duration-300 hover:border-brand-medium hover:bg-brand-medium"
@@ -93,6 +111,7 @@ function Navbar() {
 
         {/* Hamburger (mobile / tablet) */}
         <button
+          ref={menuButtonRef}
           type="button"
           className="p-2 text-brand-dark lg:hidden"
           aria-label={isOpen ? 'סגירת תפריט' : 'פתיחת תפריט'}
@@ -110,10 +129,17 @@ function Navbar() {
         </button>
       </nav>
 
-      {/* Mobile menu */}
-      {isOpen && (
-        <div id="mobile-menu" className="border-t border-brand-medium/20 lg:hidden">
-          <ul className="flex flex-col px-6 py-4">
+      {/* Mobile menu: always rendered, so it can open and close smoothly (grid rows 0fr -> 1fr).
+          inert keeps the hidden links out of keyboard focus and screen readers. */}
+      <div
+        id="mobile-menu"
+        inert={!isOpen}
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out lg:hidden ${
+          isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+        }`}
+      >
+        <div className="overflow-hidden">
+          <ul className="flex max-h-[calc(100dvh-5rem)] flex-col overflow-y-auto border-t border-brand-medium/20 px-6 py-4">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <a
@@ -126,14 +152,18 @@ function Navbar() {
               </li>
             ))}
             <li className="pt-3">
-              <a
-                href={TENANTS_HREF}
-                onClick={close}
-                className="flex items-center justify-center gap-2 rounded-sm border border-brand-medium/50 px-6 py-3 text-sm font-medium text-brand-dark transition-colors duration-300 hover:bg-brand-medium/10"
+              <button
+                type="button"
+                onClick={() => {
+                  close()
+                  onOpenTenantPortal()
+                }}
+                aria-haspopup="dialog"
+                className="flex w-full items-center justify-center gap-2 rounded-sm border border-brand-medium/50 px-6 py-3 text-sm font-medium text-brand-dark transition-colors duration-300 hover:bg-brand-medium/10"
               >
                 <LockIcon />
-                כניסת דיירים
-              </a>
+                אזור דיירים
+              </button>
             </li>
             <li className="pt-3">
               <a
@@ -146,7 +176,7 @@ function Navbar() {
             </li>
           </ul>
         </div>
-      )}
+      </div>
     </header>
   )
 }

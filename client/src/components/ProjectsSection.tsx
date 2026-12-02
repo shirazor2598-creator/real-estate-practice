@@ -29,6 +29,13 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
           </svg>
           {project.location}
         </p>
+        <p className="mt-1 flex items-center gap-1.5 text-sm font-light text-brand-dark/75">
+          <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-brand-medium" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <rect x="4" y="5" width="16" height="15" rx="1.5" />
+            <path d="M4 10h16M9 3v4M15 3v4" strokeLinecap="round" />
+          </svg>
+          {project.status === 'אוכלס' ? project.estimatedOccupancy : `צפי אכלוס: ${project.estimatedOccupancy}`}
+        </p>
 
         {/* The button's ::after stretches over the whole card, so clicking anywhere opens the modal */}
         <button

@@ -36,7 +36,8 @@ function Footer() {
           </nav>
         </div>
 
-        <div className="border-t border-brand-light/15 py-6">
+        {/* pb-24: room for the floating WhatsApp / accessibility buttons at the end of the page */}
+        <div className="border-t border-brand-light/15 pt-6 pb-24">
           <p className="text-sm font-light text-brand-light/60">
             © {CURRENT_YEAR} כספי יזמות ונדל"ן. כל הזכויות שמורות.
           </p>
