@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
+import ScrollReveal from './ScrollReveal'
 
 interface ContactFormData {
   fullName: string
@@ -128,7 +129,17 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   )
 }
 
-function ContactSection() {
+const projectInquiryMessage = (projectTitle: string) =>
+  `שלום, אשמח לקבל פרטים נוספים ולקבוע פגישה לגבי פרויקט ${projectTitle}.`
+
+type ContactSectionProps = {
+  /** Project chosen in the project modal, or null for a general inquiry */
+  selectedProjectForInquiry: string | null
+  /** Unlinks the inquiry from the project (tag's ✕ button, or a new inquiry) */
+  onClearProject: () => void
+}
+
+function ContactSection({ selectedProjectForInquiry, onClearProject }: ContactSectionProps) {
   const [formData, setFormData] = useState<ContactFormData>(INITIAL_FORM)
   const [errors, setErrors] = useState<FormErrors>({})
   const [isSubmitted, setIsSubmitted] = useState(false)
@@ -138,6 +149,36 @@ function ContactSection() {
   useEffect(() => {
     if (isSubmitted) successRef.current?.focus()
   }, [isSubmitted])
+
+  // A new project was chosen in the project modal: pre-fill the message and show the form.
+  // Done during render (React's recommended way to adjust state when a prop changes),
+  // so the form never renders with stale content.
+  const [prevProject, setPrevProject] = useState(selectedProjectForInquiry)
+  if (selectedProjectForInquiry !== prevProject) {
+    setPrevProject(selectedProjectForInquiry)
+    if (selectedProjectForInquiry) {
+      setFormData((prev) => ({ ...prev, message: projectInquiryMessage(selectedProjectForInquiry) }))
+      setIsSubmitted(false)
+    }
+  }
+
+  // Side effect of the same change: put the cursor in the first field,
+  // without interrupting the smooth scroll to #contact
+  useEffect(() => {
+    if (!selectedProjectForInquiry) return
+    const frame = requestAnimationFrame(() =>
+      document.getElementById('contact-fullName')?.focus({ preventScroll: true }),
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [selectedProjectForInquiry])
+
+  const handleClearProject = () => {
+    // Remove the pre-filled text too, unless the visitor has already edited it
+    if (selectedProjectForInquiry && formData.message === projectInquiryMessage(selectedProjectForInquiry)) {
+      setFormData((prev) => ({ ...prev, message: '' }))
+    }
+    onClearProject()
+  }
 
   const handleChange = (
     event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
@@ -161,7 +202,7 @@ function ContactSection() {
       return
     }
 
-    // TODO: send formData to the backend (next stage)
+    // TODO: send { ...formData, project: selectedProjectForInquiry } to the backend (next stage)
     setIsSubmitted(true)
   }
 
@@ -169,13 +210,14 @@ function ContactSection() {
     setFormData(INITIAL_FORM)
     setErrors({})
     setIsSubmitted(false)
+    onClearProject()
   }
 
   return (
     <section id="contact" className="border-t border-brand-medium/15 bg-white">
       <div className="mx-auto grid max-w-7xl gap-16 px-6 py-20 lg:grid-cols-12 lg:gap-20 lg:px-8 lg:py-28">
         {/* Right side (RTL start): contact details */}
-        <div className="lg:col-span-5">
+        <ScrollReveal className="lg:col-span-5">
           <div className="flex items-center gap-4">
             <span className="h-px w-12 bg-brand-medium" aria-hidden="true" />
             <span className="text-sm font-medium tracking-wide text-brand-medium">צור קשר</span>
@@ -211,10 +253,10 @@ function ContactSection() {
               </li>
             ))}
           </ul>
-        </div>
+        </ScrollReveal>
 
         {/* Left side (RTL end): form / confirmation */}
-        <div className="lg:col-span-7">
+        <ScrollReveal delay={150} className="lg:col-span-7">
           <div className="rounded-sm border border-brand-medium/15 bg-white p-6 shadow-xl shadow-brand-dark/5 sm:p-10">
             {isSubmitted ? (
               <div
@@ -243,6 +285,31 @@ function ContactSection() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="grid gap-6 sm:grid-cols-2">
+                {/* Tag: this inquiry is linked to a project */}
+                {selectedProjectForInquiry && (
+                  <div className="animate-fade-in flex items-center justify-between gap-3 rounded-sm border border-brand-medium/30 bg-brand-light px-4 py-3 sm:col-span-2">
+                    <p className="flex items-center gap-2 text-sm text-brand-dark">
+                      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-brand-medium" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4" />
+                      </svg>
+                      <span>
+                        פנייה משויכת לפרויקט: <strong className="font-bold">{selectedProjectForInquiry}</strong>
+                      </span>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleClearProject}
+                      aria-label="ביטול השיוך לפרויקט"
+                      title="ביטול השיוך לפרויקט"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-brand-dark/60 transition-colors duration-300 hover:bg-brand-medium/15 hover:text-brand-dark"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+                      </svg>
+                    </button>
+                  </div>
+                )}
+
                 <div>
                   <label htmlFor="contact-fullName" className="text-sm font-medium text-brand-dark">
                     שם מלא <span className="text-brand-medium">*</span>
@@ -349,7 +416,7 @@ function ContactSection() {
               </form>
             )}
           </div>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   )

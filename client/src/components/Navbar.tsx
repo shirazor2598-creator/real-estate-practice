@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Logo from './Logo'
 
 const NAV_LINKS = [
@@ -29,11 +29,32 @@ function LockIcon() {
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
+  // Lazy initial value, so a page that loads already scrolled starts in the compact state
+  const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 40)
   const close = () => setIsOpen(false)
 
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 40)
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  // Solid background once scrolled, or whenever the mobile menu is open
+  const isSolid = isScrolled || isOpen
+
   return (
-    <header className="sticky top-0 z-50 border-b border-brand-medium/20 bg-brand-light/95 backdrop-blur-md">
-      <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-8">
+    <header
+      className={`sticky top-0 z-50 border-b transition-all duration-300 ${
+        isSolid
+          ? 'border-brand-medium/20 bg-brand-light/95 shadow-md shadow-brand-dark/5 backdrop-blur-md'
+          : 'border-transparent bg-transparent'
+      }`}
+    >
+      <nav
+        className={`mx-auto flex max-w-7xl items-center justify-between px-6 transition-all duration-300 lg:px-8 ${
+          isScrolled ? 'py-3' : 'py-5'
+        }`}
+      >
         {/* Right side (RTL start): logo — always returns to the top of the home page */}
         <a href="#home" aria-label="כספי יזמות ונדל״ן – דף הבית" onClick={close}>
           <Logo />
@@ -45,7 +66,7 @@ function Navbar() {
             <li key={link.href}>
               <a
                 href={link.href}
-                className="text-[15px] font-medium text-brand-dark transition-colors duration-300 hover:text-brand-medium"
+                className="text-[0.9375rem] font-medium text-brand-dark transition-colors duration-300 hover:text-brand-medium"
               >
                 {link.label}
               </a>

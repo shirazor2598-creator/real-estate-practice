@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import ScrollReveal from './ScrollReveal'
 
 const ABOUT_IMAGE =
   'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1200&q=80&auto=format&fit=crop'
@@ -60,7 +61,7 @@ function AboutSection() {
     <section id="about" className="bg-brand-light">
       <div className="mx-auto grid max-w-7xl items-center gap-16 px-6 py-20 lg:grid-cols-2 lg:gap-20 lg:px-8 lg:py-28">
         {/* Right side (RTL start): architectural image */}
-        <div className="relative">
+        <ScrollReveal className="relative">
           <div
             className="absolute -top-6 -right-6 h-3/4 w-3/4 border border-brand-medium/30"
             aria-hidden="true"
@@ -74,10 +75,10 @@ function AboutSection() {
             />
             <div className="pointer-events-none absolute inset-0 ring-1 ring-brand-dark/10 ring-inset" />
           </figure>
-        </div>
+        </ScrollReveal>
 
         {/* Left side (RTL end): content */}
-        <div>
+        <ScrollReveal delay={150}>
           <div className="flex items-center gap-4">
             <span className="h-px w-12 bg-brand-medium" aria-hidden="true" />
             <span className="text-sm font-medium tracking-wide text-brand-medium">אודות כספי יזמות ונדל"ן</span>
@@ -109,7 +110,7 @@ function AboutSection() {
               </li>
             ))}
           </ul>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   )

@@ -8,6 +8,20 @@
 
   /* Hebrew font */
   --font-sans: "Heebo", system-ui, "Segoe UI", Arial, sans-serif;
+
+  /* Fade-in used when switching testimonials (class: animate-fade-in) */
+  --animate-fade-in: fade-in 0.6s ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
 }
 
 @layer base {
@@ -27,4 +41,121 @@
   body {
     @apply bg-brand-light text-brand-dark font-sans antialiased;
   }
+}
+
+/* ============================================================
+   Accessibility menu modes — classes toggled on <html> by AccessibilityMenu.tsx.
+   Unlayered on purpose, so they override Tailwind utilities.
+   (Text size is applied separately, as the root font-size.)
+   ============================================================ */
+
+/* ---------- Text ---------- */
+
+/* Line height */
+html.a11y-line-height body :where(p, li, a, span, label, dd, dt, h1, h2, h3, h4, button, input, textarea) {
+  line-height: 1.8 !important;
+}
+
+/* Text alignment: force right alignment (the menu itself keeps its own layout) */
+html.a11y-text-align body :where(p, h1, h2, h3, h4, li, dd, dt, label, blockquote):not(#a11y-menu *) {
+  text-align: right !important;
+}
+
+/* Readable font: plain system sans-serif with wider letter spacing */
+html.a11y-readable-font {
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
+html.a11y-readable-font body * {
+  font-family: Arial, Helvetica, sans-serif !important;
+  letter-spacing: 0.05em !important;
+  word-spacing: 0.1em;
+}
+
+/* ---------- Visual ---------- */
+
+/* High contrast: dark background, light text, yellow accents.
+   Every color in the site comes from these variables, so swapping them
+   recolors everything at once. */
+html.a11y-contrast {
+  --color-brand-light: #000000;
+  --color-brand-medium: #ffd400;
+  --color-brand-dark: #ffffff;
+  --color-white: #000000;
+  --color-gray-100: #1c1c1c;
+  --color-red-700: #ff6b6b;
+  --color-red-800: #ff8a8a;
+}
+
+html.a11y-contrast a:not([class*="bg-"]) {
+  color: #ffd400;
+}
+
+/* Grayscale (on <html> itself, so fixed-position elements keep working) */
+html.a11y-grayscale {
+  filter: grayscale(100%);
+}
+
+/* Hide images: keep their space, show a clean frame instead */
+html.a11y-hide-images img {
+  opacity: 0 !important;
+}
+
+html.a11y-hide-images :has(> img) {
+  background-color: var(--color-brand-light);
+  outline: 1px dashed var(--color-brand-medium);
+  outline-offset: -1px;
+}
+
+/* Pause animations and transitions */
+html.a11y-no-motion {
+  scroll-behavior: auto;
+}
+
+html.a11y-no-motion *,
+html.a11y-no-motion *::before,
+html.a11y-no-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Scroll reveal (ScrollReveal.tsx): with animations paused, or the OS
+   "reduce motion" setting on, show content immediately and in place.
+   Tailwind v4 moves elements with the `translate` property, not `transform`. */
+html.a11y-no-motion .scroll-reveal {
+  opacity: 1 !important;
+  translate: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal {
+    opacity: 1 !important;
+    translate: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Orientation ---------- */
+
+/* Highlight links and buttons */
+html.a11y-links a,
+html.a11y-links button,
+html.a11y-links select {
+  outline: 2px solid #d97706 !important;
+  outline-offset: 2px;
+}
+
+html.a11y-links a {
+  text-decoration: underline !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 4px;
+}
+
+/* Big cursor: 48px arrow, black with a white outline (visible on any background) */
+html.a11y-big-cursor,
+html.a11y-big-cursor * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 32 32'%3E%3Cpath d='M5 3v23l6-6 4 9 4-2-4-9h8z' fill='%23000' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 7 4, auto !important;
 }

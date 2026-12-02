@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { PROJECT_CATEGORIES, PROJECTS, type Project, type ProjectCategory } from '../data/projects'
 import ProjectModal from './ProjectModal'
 import StatusBadge from './StatusBadge'
+import ScrollReveal from './ScrollReveal'
 
 function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-sm border border-brand-medium/15 bg-white transition-shadow duration-500 hover:shadow-xl hover:shadow-brand-dark/10">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-sm border border-brand-medium/15 bg-white transition-shadow duration-500 hover:shadow-xl hover:shadow-brand-dark/10">
       <div className="relative overflow-hidden">
         <img
           src={project.imageUrl}
@@ -45,9 +46,24 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
   )
 }
 
-function ProjectsSection() {
+type ProjectsSectionProps = {
+  /** Passes the chosen project's name up to App, which hands it to the contact form */
+  onProjectInquiry: (projectTitle: string) => void
+}
+
+function ProjectsSection({ onProjectInquiry }: ProjectsSectionProps) {
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>('הכול')
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+
+  // "I'm interested" in the modal: close it, hand the project to the form, scroll to #contact
+  const handleInquire = (project: Project) => {
+    setSelectedProject(null)
+    onProjectInquiry(project.title)
+    // Wait a frame so the modal has closed and page scrolling is unlocked.
+    // scrollIntoView() follows the CSS scroll-behavior: smooth normally,
+    // instant when "pause animations" is on.
+    requestAnimationFrame(() => document.getElementById('contact')?.scrollIntoView())
+  }
 
   const visibleProjects =
     activeCategory === 'הכול'
@@ -58,7 +74,7 @@ function ProjectsSection() {
     <section id="projects" className="border-t border-brand-medium/15 bg-brand-light">
       <div className="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
         {/* Section header */}
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        <ScrollReveal className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="flex items-center gap-4">
               <span className="h-px w-12 bg-brand-medium" aria-hidden="true" />
@@ -90,17 +106,23 @@ function ProjectsSection() {
               )
             })}
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Grid */}
         <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} onOpen={() => setSelectedProject(project)} />
+          {visibleProjects.map((project, index) => (
+            <ScrollReveal key={project.id} delay={(index % 3) * 120} className="h-full">
+              <ProjectCard project={project} onOpen={() => setSelectedProject(project)} />
+            </ScrollReveal>
           ))}
         </div>
       </div>
 
-      <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+      <ProjectModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+        onInquire={handleInquire}
+      />
     </section>
   )
 }
