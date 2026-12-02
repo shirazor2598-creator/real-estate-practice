@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
 import ScrollReveal from './ScrollReveal'
-import { API_URL } from '../utils/api'
+import { API_BASE_URL } from '../config/api'
 
 interface ContactFormData {
   fullName: string
@@ -225,7 +225,7 @@ function ContactSection({ selectedProjectForInquiry, onClearProject }: ContactSe
 
     setIsSubmitting(true)
     try {
-      const response = await fetch(`${API_URL}/api/contact`, {
+      const response = await fetch(`${API_BASE_URL}/api/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

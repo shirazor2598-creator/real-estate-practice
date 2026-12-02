@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode, type Ref } from 'react'
 import Logo from './Logo'
-import { API_URL } from '../utils/api'
+import { API_BASE_URL } from '../config/api'
 
 /* ------------------------------------------------------------------
    Types & API
@@ -39,7 +39,7 @@ class AdminApiError extends Error {
 async function adminRequest<T>(path: string, adminKey: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   let response: Response
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await fetch(`${API_BASE_URL}${path}`, {
       method: init.method ?? 'GET',
       headers: {
         'x-admin-key': adminKey,
