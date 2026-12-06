@@ -72,7 +72,7 @@ function Navbar({ onOpenTenantPortal }: NavbarProps) {
         }`}
       >
         {/* Right side (RTL start): logo — always returns to the top of the home page */}
-        <a href="#home" aria-label="כספי יזמות ונדל״ן – דף הבית" onClick={close}>
+        <a href="#home" aria-label="מרום יזמות ונדל״ן – דף הבית" onClick={close}>
           <Logo />
         </a>
 

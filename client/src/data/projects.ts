@@ -87,8 +87,8 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    id: 'kaspi-city',
-    title: 'כספי סיטי',
+    id: 'marom-city',
+    title: 'מרום סיטי',
     location: 'רמת גן, מתחם הבורסה',
     category: 'משרדים ומסחר',
     status: 'בבנייה מתקדמת',

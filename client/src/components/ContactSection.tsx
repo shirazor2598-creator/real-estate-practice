@@ -91,8 +91,8 @@ const CONTACT_DETAILS: { label: string; value: string; href?: string; ltr?: bool
   },
   {
     label: 'אימייל',
-    value: 'info@example.com',
-    href: 'mailto:info@example.com',
+    value: 'info@marom-nadlan.co.il',
+    href: 'mailto:info@marom-nadlan.co.il',
     ltr: true,
     icon: (
       <svg {...iconProps}>
@@ -332,7 +332,7 @@ function ContactSection({ selectedProjectForInquiry, onClearProject }: ContactSe
                 </span>
                 <h3 className="mt-6 text-2xl font-bold text-brand-dark">תודה, {formData.fullName.trim()}</h3>
                 <p className="mt-3 max-w-md text-lg leading-relaxed font-light text-brand-dark/80">
-                  פנייתך התקבלה בהצלחה, נציג כספי יזמות ונדל"ן יחזור אליך בהקדם.
+                  פנייתך התקבלה בהצלחה, נציג מרום יזמות ונדל"ן יחזור אליך בהקדם.
                 </p>
                 <span className="mt-8 h-px w-16 bg-brand-medium/40" aria-hidden="true" />
                 <button

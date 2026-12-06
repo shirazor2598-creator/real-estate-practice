@@ -74,7 +74,7 @@ function SpecSheet({ project }: { project: Project }) {
           המפרט להמחשה בלבד ואינו מהווה חלק מהסכם מכר. המפרט המחייב הוא המפרט המצורף להסכם. החברה רשאית
           לבצע שינויים בכפוף לכל דין.
         </p>
-        <p className="mt-1 font-medium text-brand-dark">כספי יזמות ונדל"ן</p>
+        <p className="mt-1 font-medium text-brand-dark">מרום יזמות ונדל"ן</p>
       </footer>
     </div>,
     document.body,

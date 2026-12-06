@@ -1,6 +1,6 @@
 // Placeholder number — replace with the company's WhatsApp number (international format, no '+')
 const WHATSAPP_NUMBER = '972500000000'
-const WHATSAPP_MESSAGE = 'שלום, אשמח לקבל פרטים נוספים על הפרויקטים של כספי יזמות ונדל"ן.'
+const WHATSAPP_MESSAGE = 'שלום, אשמח לקבל פרטים נוספים על הפרויקטים של מרום יזמות ונדל"ן.'
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`
 
 function FloatingWhatsApp() {

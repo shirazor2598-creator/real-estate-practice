@@ -1,11 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
   <rect width="32" height="32" rx="7" fill="#463527"/>
   <!-- Ground line -->
-  <path d="M6 25.5h20" stroke="#F3F2EE" stroke-width="1.75" stroke-linecap="round"/>
-  <!-- Tall tower -->
-  <path d="M9 25.5V9.5l7-3.5v19.5" stroke="#F3F2EE" stroke-width="2" stroke-linejoin="round"/>
-  <!-- Low block -->
-  <path d="M16 25.5V14h7.5v11.5" stroke="#F3F2EE" stroke-opacity="0.6" stroke-width="2" stroke-linejoin="round"/>
-  <!-- Floor lines -->
-  <path d="M11.5 13h2M11.5 17.5h2M11.5 22h2" stroke="#F3F2EE" stroke-opacity="0.6" stroke-width="1.25"/>
+  <path d="M6 26h20" stroke="#F3F2EE" stroke-width="1.75" stroke-linecap="round"/>
+  <!-- Stepped tower rising to a peak -->
+  <path d="M9 26V15h3.5V9.5L16 5l3.5 4.5V15H23v11" stroke="#F3F2EE" stroke-width="1.75" stroke-linejoin="round"/>
+  <!-- Central spine -->
+  <path d="M16 9.5V26" stroke="#766152" stroke-width="1.25"/>
 </svg>

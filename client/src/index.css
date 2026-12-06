@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand palette — כספי יזמות ונדל"ן */
+  /* Brand palette — מרום יזמות ונדל"ן */
   --color-brand-light: #F3F2EE;
   --color-brand-medium: #766152;
   --color-brand-dark: #463527;

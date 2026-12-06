@@ -21,7 +21,7 @@ function Footer({ onOpenAdmin }: FooterProps) {
     <footer className="bg-brand-dark text-brand-light">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="flex flex-col gap-10 py-14 md:flex-row md:items-center md:justify-between">
-          <a href="#home" aria-label="כספי יזמות ונדל״ן – חזרה לראש העמוד" className="self-start md:self-auto">
+          <a href="#home" aria-label="מרום יזמות ונדל״ן – חזרה לראש העמוד" className="self-start md:self-auto">
             <Logo variant="light" />
           </a>
 
@@ -44,7 +44,7 @@ function Footer({ onOpenAdmin }: FooterProps) {
         {/* pb-24: room for the floating WhatsApp / accessibility buttons at the end of the page */}
         <div className="flex flex-col gap-3 border-t border-brand-light/15 pt-6 pb-24 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm font-light text-brand-light/60">
-            © {CURRENT_YEAR} כספי יזמות ונדל"ן. כל הזכויות שמורות.
+            © {CURRENT_YEAR} מרום יזמות ונדל"ן. כל הזכויות שמורות.
           </p>
           <button
             type="button"

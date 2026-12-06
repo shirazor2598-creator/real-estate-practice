@@ -15,7 +15,7 @@ const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 
 // Demo default only. Set a strong ADMIN_KEY in .env before going live.
-const ADMIN_KEY = process.env.ADMIN_KEY?.trim() || 'caspi2026';
+const ADMIN_KEY = process.env.ADMIN_KEY?.trim() || 'marom2026';
 if (!process.env.ADMIN_KEY?.trim()) {
   console.warn('[admin] WARNING: ADMIN_KEY not set, using the demo key. Set ADMIN_KEY in .env before going live.');
 }
@@ -38,7 +38,7 @@ const isLeadStatus = (value: unknown): value is LeadStatus =>
   typeof value === 'string' && (LEAD_STATUSES as readonly string[]).includes(value);
 
 // Which frontends may call the API: CLIENT_URL, comma-separated for several
-// (e.g. "https://caspi.vercel.app,http://localhost:5173"). Unset = any origin.
+// (e.g. "https://marom-nadlan.co.il,http://localhost:5173"). Unset = any origin.
 const allowedOrigins = (process.env.CLIENT_URL || '*')
   .split(',')
   .map((origin) => origin.trim().replace(/\/+$/, ''))
@@ -48,7 +48,7 @@ console.log(`[cors] Allowed origins: ${allowedOrigins.join(', ')}`);
 app.use(express.json({ limit: '20kb' }));
 
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', message: 'Caspi Real Estate API is running' });
+  res.json({ status: 'ok', message: 'Marom Real Estate API is running' });
 });
 
 // Hebrew label and max length per field; required fields must also be non-empty
@@ -155,5 +155,5 @@ app.use(errorHandler);
 await initLeadStorage();
 
 app.listen(PORT, () => {
-  console.log(`Caspi API listening on http://localhost:${PORT}`);
+  console.log(`Marom Real Estate API listening on http://localhost:${PORT}`);
 });

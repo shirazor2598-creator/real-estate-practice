@@ -78,7 +78,7 @@ function StatsStrip() {
   }, [])
 
   return (
-    <section ref={sectionRef} aria-label="כספי יזמות ונדל״ן במספרים" className="bg-brand-dark text-brand-light">
+    <section ref={sectionRef} aria-label="מרום יזמות ונדל״ן במספרים" className="bg-brand-dark text-brand-light">
       <dl className="mx-auto grid max-w-7xl grid-cols-2 px-6 lg:grid-cols-4 lg:px-8">
         {STATS.map((stat, index) => {
           const current = Math.round(stat.value * progress)

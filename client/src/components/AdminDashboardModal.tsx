@@ -26,7 +26,7 @@ interface Lead {
  * It's left out of a normal production build, so the access code isn't shipped to every visitor.
  */
 const DEMO_ADMIN_KEY: string | undefined =
-  import.meta.env.VITE_ADMIN_DEMO_KEY || (import.meta.env.DEV ? 'caspi2026' : undefined)
+  import.meta.env.VITE_ADMIN_DEMO_KEY || (import.meta.env.DEV ? 'marom2026' : undefined)
 
 class AdminApiError extends Error {
   readonly status: number

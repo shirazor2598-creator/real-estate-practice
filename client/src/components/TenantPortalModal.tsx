@@ -88,7 +88,7 @@ function LoginView({ onDemoLogin, headingRef }: { onDemoLogin: () => void; headi
       <div className="hidden flex-col justify-between bg-brand-dark p-8 text-brand-light md:col-span-2 md:flex">
         <Logo variant="light" />
         <div>
-          <p className="text-2xl leading-snug font-bold">האזור האישי לדיירי כספי</p>
+          <p className="text-2xl leading-snug font-bold">האזור האישי לדיירי מרום</p>
           <ul className="mt-6 space-y-3 text-sm font-light text-brand-light/80">
             {['מעקב אחר התקדמות הבנייה', 'עדכונים שוטפים מצוות הפרויקט', 'פתיחת קריאות שירות ובדק בית'].map((item) => (
               <li key={item} className="flex items-center gap-2">

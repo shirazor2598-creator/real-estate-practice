@@ -81,7 +81,7 @@ function AboutSection() {
         <ScrollReveal delay={150}>
           <div className="flex items-center gap-4">
             <span className="h-px w-12 bg-brand-medium" aria-hidden="true" />
-            <span className="text-sm font-medium tracking-wide text-brand-medium">אודות כספי יזמות ונדל"ן</span>
+            <span className="text-sm font-medium tracking-wide text-brand-medium">אודות מרום יזמות ונדל"ן</span>
           </div>
 
           <h2 className="mt-4 text-4xl leading-tight font-extrabold tracking-tight text-brand-dark sm:text-5xl">
@@ -90,7 +90,7 @@ function AboutSection() {
 
           <div className="mt-8 space-y-5 text-lg leading-relaxed font-light text-brand-dark/80">
             <p>
-              כספי יזמות ונדל"ן הוקמה מתוך חזון ליצור מרחבי מגורים ועבודה שמחזיקים מעמד לאורך דורות. אנו
+              מרום יזמות ונדל"ן הוקמה מתוך חזון ליצור מרחבי מגורים ועבודה שמחזיקים מעמד לאורך דורות. אנו
               מאתרים, מתכננים ומבצעים כל פרויקט בעצמנו, מהבדיקה הראשונה של הקרקע ועד מסירת המפתח, ומעמידים
               את איכות הבנייה, החומרים והגימור בראש סדרי העדיפויות — ללא פשרות.
             </p>

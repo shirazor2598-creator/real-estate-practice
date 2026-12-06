@@ -48,7 +48,7 @@ const TOGGLE_CLASSES: Record<ToggleKey, string> = {
   bigCursor: 'a11y-big-cursor',
 }
 
-const STORAGE_KEY = 'kaspi-a11y-settings-v2'
+const STORAGE_KEY = 'marom-a11y-settings-v2'
 
 function loadSettings(): AccessibilitySettings {
   try {
